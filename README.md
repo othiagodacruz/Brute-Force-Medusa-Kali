@@ -1,6 +1,8 @@
 # Simulando um Ataque de Brute Force de Senhas com Medusa e Kali Linux
 
 Projeto prático do bootcamp Santander Cibersegurança do Zero à Prática (DIO).
+
+**Autor:** Thiago Felipe da Cruz ([@othiagodacruz](https://github.com/othiagodacruz))
 Simulação controlada de força bruta em laboratório isolado, com foco em entender o ataque e como mitigá-lo.
 
 ## Ambiente de laboratório
