@@ -65,6 +65,37 @@ diretório home do usuário `msfadmin`, confirmando o acesso.
 
 ![Validação com smbclient](images/evidencia-4-smbclient.png)
 
+## Cenário 3: força bruta em formulário web (DVWA)
+
+O DVWA (Damn Vulnerable Web Application) já vem instalado no Metasploitable 2 e foi
+acessado a partir do navegador da Kali em `http://192.168.56.101/dvwa/`.
+
+![DVWA no navegador da Kali](images/evidencia-5-dvwa.png)
+
+Primeira tentativa com o módulo web-form do Medusa:
+
+```bash
+medusa -h 192.168.56.101 -U users.txt -P pass.txt -M web-form -m FORM:"dvwa/login.php" -m DENY-SIGNAL:"Login failed" -m FORM-DATA:"post?username=&password=&Login=Login"
+```
+
+Resultado: erro. O DVWA responde ao POST de login com redirecionamento HTTP 302 e o
+módulo web-form do Medusa não trata esse redirect, retornando
+`ERROR: The answer was NOT successfully received, understood, and accepted while trying user 123456: error code 302`.
+
+![Erro 302 do módulo web-form do Medusa](images/evidencia-6-medusa-web-form-erro.png)
+
+Como o enunciado permite experimentar outras ferramentas, o cenário foi concluído com
+o Hydra, que trata o formulário web corretamente:
+
+```bash
+hydra -L users.txt -P pass.txt 192.168.56.101 http-post-form "/dvwa/login.php:username=^USER^&password=^PASS^&Login=Login:F=Login failed"
+```
+
+Resultado: credencial padrão encontrada, `admin` / `password`
+(`1 of 1 target successfully completed, 1 valid password found`).
+
+![Hydra contra o formulário do DVWA](images/evidencia-7-hydra-dvwa.png)
+
 ## O que aprendi
 
 - Como um ataque de brute force / password spraying funciona na prática: uma ferramenta
@@ -75,6 +106,8 @@ diretório home do usuário `msfadmin`, confirmando o acesso.
   com acesso administrativo. Reutilização de senha multiplica o impacto.
 - Serviços antigos e desnecessários expostos, como FTP e SMB sem proteção, são portas
   de entrada mesmo sem nenhuma falha sofisticada.
+- Cada ferramenta tem limite: o módulo web-form do Medusa não tratou o redirect 302 do
+  DVWA, e trocar para o Hydra resolveu o mesmo cenário sem mudar as wordlists.
 
 ## Mitigação e prevenção
 
