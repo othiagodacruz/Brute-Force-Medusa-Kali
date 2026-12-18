@@ -1,4 +1,0 @@
-msfadmin
-admin
-root
-user
